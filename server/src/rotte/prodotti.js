@@ -2,17 +2,20 @@ import { Router } from "express";
 import { prodotti } from "../dati.js";
 import { controllaId } from "../middleware.js";
 import { testoCheck } from "../validazione.js";
+import { prodottiRepository } from "../repository/ProdottiRepository.js";
+import { pool } from "../db.js";
 
+const prodotti = new prodottiRepository(pool)
 export const rotteProdotti = Router()
 
 //GET api prodotti -> 200 con elenco prodotti
-rotteProdotti.get("/", (req, res)=> {
-    res.json(prodotti)
+rotteProdotti.get("/", async (req, res)=> {
+    res.json(await prodotti.tutti)
 })
 
 //GET api prodotti:id -> prodotto con id o 404(non trovato)
-rotteProdotti.get("/:id", controllaId, (req, res) => {
-    const prodotto = prodotti.find( p => p.id === req.id)
+rotteProdotti.get("/:id", controllaId, async (req, res) => {
+    const prodotto = await prodotti.trova(req.id)
     if(!prodotto){
         return res.status(404).json({errore: "Prodotto non trovato"})
     }
@@ -21,7 +24,7 @@ rotteProdotti.get("/:id", controllaId, (req, res) => {
 
 
 //POST api/prodotti ->201 crea il prodotto
-rotteProdotti.post("/", (req, res)=> {
+rotteProdotti.post("/", async (req, res)=> {
     const nome = testoCheck(req.body?.nome, 100)
     if(!nome) {
         return res.status(400).json({errore: "Inserire il nome (max 100 caratteri"})
@@ -30,36 +33,47 @@ rotteProdotti.post("/", (req, res)=> {
     if(prodotti.some( p => p.nome === nome)) {
         return res.status(409).json({errore: "Esiste già un prodotto con questo nome"})
     }
-    //genera id da map id esistenti o 1
-    const id = prodotti.length > 0 ? Math.max(...prodotti.map( p => p.id)) + 1 : 1
-    const nuovo = {id, nome}
-    prodotti.push(nuovo)
-    res.status(201).json(`api/prodotti/${id}`).json(nuovo)
+    try {
+        const id = await prodotti.crea(nome)
+        res.status(201).location(`/api/prodotti/${id}`).json(await prodotti.trova(id))
+    } catch (error) {
+        if(error.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({errore: "Esiste già un prodotto con questo nome"})
+        }
+        throw error
+    }
 })
 
-//MODIFICA CANCELLA PRODOTTO
+//MODIFICA e CANCELLA PRODOTTO
 //PUT api/prodotti/:id -> 200 modifica prodotto
-rotteProdotti.put("/:id", controllaId, (req, res)=> {
+rotteProdotti.put("/:id", controllaId, async (req, res)=> {
     const nome = testoCheck(req.body?.nome, 100)
     if(!nome) {
         return res.status(400).json({errore: "Inserire il nome (max 100 caratteri)"})
     }
-    const prodotto = prodotti.find( p => p.id === req.id)
-    if(!prodotto){
-        return res.status(404).json({errore: "Prodotto non trovato"})
+    try {
+        const id = await prodotti.crea(nome);
+        res.status(201).location(`/api/prodotti/${id}`).json(await prodotti.trova(id));
+    } catch (err) {
+        if (err.code === "ER_DUP_ENTRY") {
+        return res.status(409).json({ errore: "Esiste già un prodotto con questo nome" });
+        }
+        throw err;
     }
-    prodotto.nome = nome
-    res.json(prodotto)
 })
 
 //DELETE api/prodotti/:id -> 204 no body o 404 non trovato
-rotteProdotti.delete("/:id", controllaId, (req, res)=> {
-    //indice prodotto da eliminare
-    const posizProd = prodotti.findIndex( p => p.id === req.id)
-    if (posizProd === -1){
-        return res.status(404).json({errore: "Prodotto non trovato"})
+rotteProdotti.delete("/:id", controllaId, async (req, res)=> {
+    try {
+        const eliminati = await prodotti.elimina(req.id);
+        if (eliminati === 0) {
+            return res.status(404).json({ errore: "Prodotto non trovato" });
+        }
+        res.status(204).end();
+    } catch (err) {
+        if (err.code === "ER_ROW_IS_REFERENCED_2") {
+            return res.status(409).json({ errore: "Il prodotto è presente in uno o più ordini: non si può eliminare" });
+        }
+        throw err;
     }
-    //nuovo arr prodotti senza prod con indice cercato
-    prodotti.splice(posizProd, 1)
-    res.status(204).end();
-})
+});
