@@ -26,9 +26,11 @@ Requisiti: Node.js 22 (22.12 o successivo) e MySQL 8 (per esempio con MAMP).
 cd server
 npm install
 cp .env.example .env # poi adatta porta, utente e password di MySQL
-npm run db:reset # crea il database orizon con migrations.sql e seed.sql
+npm run db:reset # crea il database orizon_db con migrations.sql e seed.sql
 npm run dev # API su http://localhost:3000/api
 ```
+Nel file `.env.example` la porta di MySQL è `8889`, quella predefinita di MAMP: con un'installazione
+standard di MySQL va cambiata in `3306`.
 In alternativa a `npm run db:reset`, la struttura si ricrea eseguendo `db/migrations.sql`
 (e poi `db/seed.sql`) in un database vuoto, per esempio con MySQL Workbench.
 ## Provare l'API
