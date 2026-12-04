@@ -4,6 +4,7 @@ import express from "express"
 import {gestoreErrori, registroRichieste} from "./middleware.js"
 //import Router
 import { rotteProdotti } from "./rotte/prodotti.js"
+import { rotteUtenti } from "./rotte/utenti.js"
 
 
 const app = express()
@@ -13,6 +14,7 @@ app.use(registroRichieste)
 app.use(express.json())
 
 app.use("/api/prodotti", rotteProdotti)
+app.use("/api/utenti", rotteUtenti)
 
 //nessuna rotta
 app.use("/api", (req, res)=> {

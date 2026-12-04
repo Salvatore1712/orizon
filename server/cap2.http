@@ -62,3 +62,44 @@ Content-Type: application/json
 
 ### Indirizzo inesistente → 404
 GET {{base}}/viaggi
+
+
+### ── UTENTI ───────────────────────────────────────────────
+### Elenco degli utenti → 200
+GET {{base}}/utenti
+
+
+### Nuovo utente → 201
+POST {{base}}/utenti
+Content-Type: application/json
+
+{ "nome": "Elena", "cognome": "Rossi", "email": "elena.rossi@orizon.test" }
+
+
+### Email già usata → 409
+POST {{base}}/utenti
+Content-Type: application/json
+
+{ "nome": "Elena", "cognome": "Bianchi", "email": "elena.rossi@orizon.test" }
+
+
+### Email non valida → 400
+POST {{base}}/utenti
+Content-Type: application/json
+
+{ "nome": "Elena", "cognome": "Rossi", "email": "elena.rossi" }
+
+
+### Modifica dell'anagrafica → 200
+PUT {{base}}/utenti/5
+Content-Type: application/json
+
+{ "nome": "Elena", "cognome": "Rossi Bianchi", "email": "elena.rossi@orizon.test" }
+
+
+### Eliminazione → 204
+DELETE {{base}}/utenti/5
+
+
+### Eliminazione di un utente presente in un ordine → 409
+DELETE {{base}}/utenti/1

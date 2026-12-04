@@ -5,7 +5,7 @@ export class UtentiRepository {
     }
     //seleziona tutti in ordine cognome, nome
     async tutti() {
-        const [righe] = await this.pool.execute("SELECT id, nome, cognome, email FROM utenti ORDERED BY cognome, nome")
+        const [righe] = await this.pool.execute("SELECT id, nome, cognome, email FROM utenti ORDER BY cognome, nome")
         return righe
     }
 

@@ -17,8 +17,8 @@ export function controllaId(req, res, next){
 
 //gestione errori imprevisti
 export function gestoreErrori(err, req, res, next){
-    if(err.type === "entity.parse.failde") {
-        res.status(400).json({errore: "Il corpo della richiesta non è un JSON valido"})
+    if(err.type === "entity.parse.failed") {
+        return res.status(400).json({errore: "Il corpo della richiesta non è un JSON valido"})
     }
     console.error(err)
     res.status(500).json({errore: "Errore interno del server"})

@@ -7,6 +7,6 @@ export function testoCheck(valore, massimo){
 
 // Un'email con la forma qualcosa@qualcosa.qualcosa
 export function email(valore) {
-    const pulita = testo(valore, 120);
+    const pulita = testoCheck(valore, 120);
     return pulita && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pulita) ? pulita.toLowerCase() : null;
 }
