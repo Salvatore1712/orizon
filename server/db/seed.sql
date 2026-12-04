@@ -5,7 +5,7 @@ VALUES (
         'Giappone rurale: Kumano Kodo e ospitalità nei minshuku'
     ),
     (
-        'Vietnam: il Delta del Mokong con le comunità locali'
+        'Vietnam: il Delta del Mekong con le comunità locali'
     ),
     ('Perù: Valle Sacra e cooperative tessili andine'),
     (

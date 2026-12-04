@@ -9,7 +9,7 @@ export function registroRichieste(req, res, next) {
 export function controllaId(req, res, next){
     const id = Number(req.params.id)
     if(!Number.isInteger(id) || id <=0){
-        return res.status(400).json({errore: "L'id deve essere un numero intero o magg di 0"})
+        return res.status(400).json({errore: "L'id deve essere un numero intero maggiore di 0"})
     }
     req.id = id
     next()
