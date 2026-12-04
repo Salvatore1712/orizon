@@ -1,0 +1,64 @@
+# Le prove del capitolo 2 (i prodotti in memoria)
+@base = http://localhost:3000/api
+
+
+### Elenco → 200
+GET {{base}}/prodotti
+
+
+### Un prodotto → 200
+GET {{base}}/prodotti/2
+
+
+### Non esiste → 404
+GET {{base}}/prodotti/99
+
+
+### Id non valido → 400
+GET {{base}}/prodotti/abc
+
+
+### Nuovo prodotto → 201
+POST {{base}}/prodotti
+Content-Type: application/json
+
+{ "nome": "Trieste letteraria" }
+
+
+### Doppione → 409
+POST {{base}}/prodotti
+Content-Type: application/json
+
+{ "nome": "Trieste letteraria" }
+
+
+### Nome mancante → 400
+POST {{base}}/prodotti
+Content-Type: application/json
+
+{ }
+
+
+### Modifica → 200
+PUT {{base}}/prodotti/4
+Content-Type: application/json
+
+{ "nome": "Trieste, Svevo e Joyce" }
+
+
+### Eliminazione → 204
+DELETE {{base}}/prodotti/4
+
+
+### Di nuovo: non c'è più → 404
+DELETE {{base}}/prodotti/4
+
+
+### JSON scritto male → 400
+POST {{base}}/prodotti
+Content-Type: application/json
+
+{ "nome": }
+
+### Indirizzo inesistente → 404
+GET {{base}}/viaggi
