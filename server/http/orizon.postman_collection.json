@@ -1,0 +1,303 @@
+{
+  "info": {
+    "name": "ORIZON API",
+    "description": "Le prove dell'API di ORIZON. Prima di eseguirle: npm run db:reset, poi npm run dev.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "PRODOTTI",
+      "item": [
+        {
+          "name": "Elenco → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/prodotti"
+          }
+        },
+        {
+          "name": "Un prodotto → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/prodotti/2"
+          }
+        },
+        {
+          "name": "Non esiste → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/prodotti/99"
+          }
+        },
+        {
+          "name": "Id non valido → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/prodotti/abc"
+          }
+        },
+        {
+          "name": "Nuovo prodotto → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/prodotti",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nome\": \"Trieste letteraria\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Doppione → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/prodotti",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nome\": \"Trieste letteraria\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Nome mancante → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/prodotti",
+            "body": {
+              "mode": "raw",
+              "raw": "{ }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Modifica → 200",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/prodotti/4",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nome\": \"Trieste, Svevo e Joyce\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminazione → 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base}}/prodotti/4"
+          }
+        },
+        {
+          "name": "Di nuovo: non c'è più → 404",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base}}/prodotti/4"
+          }
+        },
+        {
+          "name": "JSON scritto male → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/prodotti",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nome\": }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Indirizzo inesistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/viaggi"
+          }
+        }
+      ]
+    },
+    {
+      "name": "UTENTI",
+      "item": [
+        {
+          "name": "Elenco degli utenti → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/utenti"
+          }
+        },
+        {
+          "name": "Nuovo utente → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/utenti",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nome\": \"Elena\", \"cognome\": \"Rossi\", \"email\": \"elena.rossi@orizon.test\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Email già usata → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/utenti",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nome\": \"Elena\", \"cognome\": \"Bianchi\", \"email\": \"elena.rossi@orizon.test\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Email non valida → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/utenti",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nome\": \"Elena\", \"cognome\": \"Rossi\", \"email\": \"elena.rossi\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Modifica dell'anagrafica → 200",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/utenti/5",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nome\": \"Elena\", \"cognome\": \"Rossi Bianchi\", \"email\": \"elena.rossi@orizon.test\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminazione → 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base}}/utenti/5"
+          }
+        },
+        {
+          "name": "Eliminazione di un utente presente in un ordine → 409",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base}}/utenti/1"
+          }
+        }
+      ]
+    }
+  ]
+}

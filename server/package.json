@@ -4,9 +4,10 @@
   "description": "orizon, viaggi culturali backend",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --env-file=.env --env-file=.env.test --test",
     "dev": "node --watch --env-file=.env src/server.js",
-    "db:reset": "node --env-file=.env scripts/db-reset.js"
+    "db:reset": "node --env-file=.env scripts/db-reset.js",
+    "postman": "node scripts/postman.js"
   },
   "keywords": [],
   "author": "",

@@ -1,7 +1,8 @@
-# Le prove del capitolo 2 (i prodotti in memoria)
+# Le prove dell'API di ORIZON (prima: npm run db:reset, poi npm run dev)
 @base = http://localhost:3000/api
 
 
+### ── PRODOTTI ───────────────────────────────────────────────
 ### Elenco → 200
 GET {{base}}/prodotti
 
