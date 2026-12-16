@@ -6,7 +6,7 @@ import {
     createProduct,
     updateProduct,
     deleteProduct
-} from "../controllers/product.controller.js"
+} from "../controllers/products.controller.js"
 
 
 export const productRoutes = Router()
