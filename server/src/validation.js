@@ -1,5 +1,5 @@
 //Check incoming text: return it trimmed, or null if empity or too long
-export function cleanText(value, max){
+export function clearText(value, max){
     if(typeof value !== "string") return null
     const trimmed = value.trim()
     return trimmed !== "" && trimmed.length <= max ? trimmed : null
@@ -7,7 +7,7 @@ export function cleanText(value, max){
 
 // An email shaped like something@something.something, saved in lowercase
 export function validEmail(value) {
-    const cleaned = cleanText(value, 120);
+    const cleaned = clearText(value, 120);
     return cleaned && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned) ? cleaned.toLowerCase() : null;
 }
 

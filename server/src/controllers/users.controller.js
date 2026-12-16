@@ -1,9 +1,9 @@
-import { use } from "react";
-import { pool } from "../db";
-import { UserRepository } from "../repositories/UserRepository";
-import { cleanText, validEmail } from "../validation";
 
-const user = new UserRepository(pool)
+import { pool } from "../db.js";
+import { UserRepository } from "../repositories/UserRepository.js";
+import { clearText, validEmail } from "../validation.js";
+
+const users = new UserRepository(pool)
 
 const INVALID_DATA = "First name and last name (max 50 characters) and a valid email required"
 const EMAIL_TAKEN = "A user with this email already exist"
@@ -12,8 +12,8 @@ const NOT_FOUND = "User not found"
 // Reads and checks the three fields: returns the cleaned user, or null
 function readUser(body){
     const user = {
-        firstName: cleanText(body?.firstName, 50),
-        lastName: cleanText(body?.lastName, 50),
+        firstName: clearText(body?.firstName, 50),
+        lastName: clearText(body?.lastName, 50),
         email: validEmail(body?.email)
     }
     return user.firstName && user.lastName && user.email ? user: null
@@ -21,12 +21,12 @@ function readUser(body){
 
 // GET /api/users -> 200 with all users
 export async function listUsers(req, res) {
-    res.json(await user.findAll())
+    res.json(await users.findAll())
 }
 
 // GET /api/users/:id -> 200 with the user, or 404
 export async function getUser(req, res) {
-    const user = await user.findById(req.id)
+    const user = await users.findById(req.id)
     if(!user) {
         return res.status(404).json({ error: NOT_FOUND })
     }
@@ -40,8 +40,8 @@ export async function createUser(req, res) {
         return res.status(400).json({error: INVALID_DATA})
     }
     try {
-        const id = await user.create(data)
-        res.status(201).location(`/api/users/${id}`).json(await user.findById(id))
+        const id = await users.create(data)
+        res.status(201).location(`/api/users/${id}`).json(await users.findById(id))
     } catch (error) {
         if(error.code === "ER_DUP_ENTRY") {
             return res.status(409).json({error: EMAIL_TAKEN})
@@ -57,16 +57,16 @@ export async function updateUser(req, res) {
         return res.status(400).json({error: INVALID_DATA})
     }
     try {
-        const updated = await user.update(req.id, data)
+        const updated = await users.update(req.id, data)
         if(updated === 0) {
             return res.status(404).json({error: NOT_FOUND})
         }
-        res.json(await user.findById(req.id))
+        res.json(await users.findById(req.id))
     } catch (error) {
-        if (err.code === "ER_DUP_ENTRY") {
+        if (error.code === "ER_DUP_ENTRY") {
             return res.status(409).json({ error: EMAIL_TAKEN })
         }
-        throw err
+        throw error
     }
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "orizon-server",
   "version": "1.0.0",
-  "description": "orizon, viaggi culturali backend",
+  "description": "Orizon, sustainable travel agency backend",
   "main": "index.js",
   "scripts": {
     "test": "node --env-file=.env --env-file=.env.test --test",

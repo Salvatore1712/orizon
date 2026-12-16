@@ -1,30 +1,27 @@
-// ***** Crazione app
+// ***** App creation
 import express from "express"
-//import middw registro
-import {gestoreErrori, registroRichieste} from "./middleware.js"
-//import Router
-import { rotteProdotti } from "./rotte/prodotti.js"
-import { rotteUtenti } from "./rotte/utenti.js"
-import { rotteOrdini } from "./rotte/ordini.js"
-
+import { errorHandler, requestLogger } from "./middleware.js"
+import { productRoutes } from "./routes/products.routes.js"
+import { userRoutes } from "./routes/users.routes.js"
+import { orderRoutes } from "./routes/orders.routes.js"
 
 const app = express()
 
-//uso dei middw
-app.use(registroRichieste)
+// middleware
+app.use(requestLogger)
 app.use(express.json())
 
-app.use("/api/prodotti", rotteProdotti)
-app.use("/api/utenti", rotteUtenti)
-app.use("/api/ordini", rotteOrdini)
+// routes
+app.use("/api/products", productRoutes)
+app.use("/api/users", userRoutes)
+app.use("/api/orders", orderRoutes)
 
-//nessuna rotta
-app.use("/api", (req, res)=> {
-    return res.status(404).json({errore: `Indirizzo inesistente: ${req.method} - ${req.originalUrl}`})
+// no route matched
+app.use("/api", (req, res) => {
+    return res.status(404).json({ error: `Unknown address: ${req.method} - ${req.originalUrl}` })
 })
 
-//errori
-app.use(gestoreErrori)
+// errors
+app.use(errorHandler)
 
-//export app
 export default app

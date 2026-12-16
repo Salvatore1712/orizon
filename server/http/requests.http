@@ -1,0 +1,106 @@
+# Le prove dell'API di ORIZON (prima: npm run db:reset, poi npm run dev)
+@base = http://localhost:3000/api
+
+
+### ── PRODOTTI ───────────────────────────────────────────────
+### Elenco → 200
+GET {{base}}/prodotti
+
+
+### Un prodotto → 200
+GET {{base}}/prodotti/2
+
+
+### Non esiste → 404
+GET {{base}}/prodotti/99
+
+
+### Id non valido → 400
+GET {{base}}/prodotti/abc
+
+
+### Nuovo prodotto → 201
+POST {{base}}/prodotti
+Content-Type: application/json
+
+{ "nome": "Trieste letteraria" }
+
+
+### Doppione → 409
+POST {{base}}/prodotti
+Content-Type: application/json
+
+{ "nome": "Trieste letteraria" }
+
+
+### Nome mancante → 400
+POST {{base}}/prodotti
+Content-Type: application/json
+
+{ }
+
+
+### Modifica → 200
+PUT {{base}}/prodotti/4
+Content-Type: application/json
+
+{ "nome": "Trieste, Svevo e Joyce" }
+
+
+### Eliminazione → 204
+DELETE {{base}}/prodotti/4
+
+
+### Di nuovo: non c'è più → 404
+DELETE {{base}}/prodotti/4
+
+
+### JSON scritto male → 400
+POST {{base}}/prodotti
+Content-Type: application/json
+
+{ "nome": }
+
+### Indirizzo inesistente → 404
+GET {{base}}/viaggi
+
+
+### ── UTENTI ───────────────────────────────────────────────
+### Elenco degli utenti → 200
+GET {{base}}/utenti
+
+
+### Nuovo utente → 201
+POST {{base}}/utenti
+Content-Type: application/json
+
+{ "nome": "Elena", "cognome": "Rossi", "email": "elena.rossi@orizon.test" }
+
+
+### Email già usata → 409
+POST {{base}}/utenti
+Content-Type: application/json
+
+{ "nome": "Elena", "cognome": "Bianchi", "email": "elena.rossi@orizon.test" }
+
+
+### Email non valida → 400
+POST {{base}}/utenti
+Content-Type: application/json
+
+{ "nome": "Elena", "cognome": "Rossi", "email": "elena.rossi" }
+
+
+### Modifica dell'anagrafica → 200
+PUT {{base}}/utenti/5
+Content-Type: application/json
+
+{ "nome": "Elena", "cognome": "Rossi Bianchi", "email": "elena.rossi@orizon.test" }
+
+
+### Eliminazione → 204
+DELETE {{base}}/utenti/5
+
+
+### Eliminazione di un utente presente in un ordine → 409
+DELETE {{base}}/utenti/1

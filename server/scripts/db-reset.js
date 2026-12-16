@@ -1,3 +1,4 @@
-import { ricreaDatabase } from "../db/ricrea.js";
-await ricreaDatabase();
-console.log(`Database pronto: ${process.env.DB_NAME}`);
+import { resetDatabase } from "../db/reset.js"
+
+await resetDatabase()
+console.log(`Database ready: ${process.env.DB_NAME}`)

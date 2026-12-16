@@ -1,6 +1,6 @@
 import mysql from "mysql2/promise"
 
-//pool di connessioni a mySQL
+//MySQL connection pool
 
 export const pool = mysql.createPool({
     host: process.env.DB_HOST,

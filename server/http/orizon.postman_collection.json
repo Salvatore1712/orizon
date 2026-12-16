@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "ORIZON API",
-    "description": "Le prove dell'API di ORIZON. Prima di eseguirle: npm run db:reset, poi npm run dev.",
+    "description": "ORIZON API requests. Before running them: npm run db:reset, then npm run dev.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

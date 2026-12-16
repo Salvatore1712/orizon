@@ -1,106 +1,187 @@
-# Le prove dell'API di ORIZON (prima: npm run db:reset, poi npm run dev)
+# ORIZON API requests (first: npm run db:reset, then npm run dev)
 @base = http://localhost:3000/api
 
 
-### ── PRODOTTI ───────────────────────────────────────────────
-### Elenco → 200
-GET {{base}}/prodotti
+### ── PRODUCTS ───────────────────────────────────────────────
+### List → 200
+GET {{base}}/products
 
 
-### Un prodotto → 200
-GET {{base}}/prodotti/2
+### One product → 200
+GET {{base}}/products/2
 
 
-### Non esiste → 404
-GET {{base}}/prodotti/99
+### Not found → 404
+GET {{base}}/products/99
 
 
-### Id non valido → 400
-GET {{base}}/prodotti/abc
+### Invalid id → 400
+GET {{base}}/products/abc
 
 
-### Nuovo prodotto → 201
-POST {{base}}/prodotti
+### New product → 201 (id 6)
+POST {{base}}/products
 Content-Type: application/json
 
-{ "nome": "Trieste letteraria" }
+{ "name": "Mongolia: nomadic families and the steppe" }
 
 
-### Doppione → 409
-POST {{base}}/prodotti
+### Duplicate name → 409
+POST {{base}}/products
 Content-Type: application/json
 
-{ "nome": "Trieste letteraria" }
+{ "name": "Mongolia: nomadic families and the steppe" }
 
 
-### Nome mancante → 400
-POST {{base}}/prodotti
+### Missing name → 400
+POST {{base}}/products
 Content-Type: application/json
 
 { }
 
 
-### Modifica → 200
-PUT {{base}}/prodotti/4
+### Update → 200
+PUT {{base}}/products/6
 Content-Type: application/json
 
-{ "nome": "Trieste, Svevo e Joyce" }
+{ "name": "Mongolia: nomadic families, the steppe and the Gobi" }
 
 
-### Eliminazione → 204
-DELETE {{base}}/prodotti/4
+### Delete → 204
+DELETE {{base}}/products/6
 
 
-### Di nuovo: non c'è più → 404
-DELETE {{base}}/prodotti/4
+### Delete again: it is gone → 404
+DELETE {{base}}/products/6
 
 
-### JSON scritto male → 400
-POST {{base}}/prodotti
+### Delete a product that is in an order → 409
+DELETE {{base}}/products/1
+
+
+### Malformed JSON → 400
+POST {{base}}/products
 Content-Type: application/json
 
-{ "nome": }
-
-### Indirizzo inesistente → 404
-GET {{base}}/viaggi
+{ "name": }
 
 
-### ── UTENTI ───────────────────────────────────────────────
-### Elenco degli utenti → 200
-GET {{base}}/utenti
+### Unknown address → 404
+GET {{base}}/trips
 
 
-### Nuovo utente → 201
-POST {{base}}/utenti
+### ── USERS ───────────────────────────────────────────────
+### List of users → 200
+GET {{base}}/users
+
+
+### New user → 201 (id 5)
+POST {{base}}/users
 Content-Type: application/json
 
-{ "nome": "Elena", "cognome": "Rossi", "email": "elena.rossi@orizon.test" }
+{ "firstName": "Elena", "lastName": "Rossi", "email": "elena.rossi@orizon.test" }
 
 
-### Email già usata → 409
-POST {{base}}/utenti
+### Email already used → 409
+POST {{base}}/users
 Content-Type: application/json
 
-{ "nome": "Elena", "cognome": "Bianchi", "email": "elena.rossi@orizon.test" }
+{ "firstName": "Elena", "lastName": "Bianchi", "email": "elena.rossi@orizon.test" }
 
 
-### Email non valida → 400
-POST {{base}}/utenti
+### Invalid email → 400
+POST {{base}}/users
 Content-Type: application/json
 
-{ "nome": "Elena", "cognome": "Rossi", "email": "elena.rossi" }
+{ "firstName": "Elena", "lastName": "Rossi", "email": "elena.rossi" }
 
 
-### Modifica dell'anagrafica → 200
-PUT {{base}}/utenti/5
+### Update the user → 200
+PUT {{base}}/users/5
 Content-Type: application/json
 
-{ "nome": "Elena", "cognome": "Rossi Bianchi", "email": "elena.rossi@orizon.test" }
+{ "firstName": "Elena", "lastName": "Rossi Bianchi", "email": "elena.rossi@orizon.test" }
 
 
-### Eliminazione → 204
-DELETE {{base}}/utenti/5
+### Delete → 204
+DELETE {{base}}/users/5
 
 
-### Eliminazione di un utente presente in un ordine → 409
-DELETE {{base}}/utenti/1
+### Delete a user that is in an order → 409
+DELETE {{base}}/users/1
+
+
+### ── ORDERS ───────────────────────────────────────────────
+### All orders, each with its products and users → 200
+GET {{base}}/orders
+
+
+### One order with its products and users → 200
+GET {{base}}/orders/1
+
+
+### Filter by creation date → 200 (orders 2 and 1)
+GET {{base}}/orders?date=2026-11-10
+
+
+### Filter by product contained → 200 (orders 3 and 1, each with all its products)
+GET {{base}}/orders?product=1
+
+
+### Both filters → 200 (order 1 only)
+GET {{base}}/orders?date=2026-11-10&product=1
+
+
+### Date in the wrong format → 400
+GET {{base}}/orders?date=10-11-2026
+
+
+### Product filter not a number → 400
+GET {{base}}/orders?product=abc
+
+
+### Order not found → 404
+GET {{base}}/orders/99
+
+
+### New order → 201 (id 5)
+POST {{base}}/orders
+Content-Type: application/json
+
+{ "productIds": [2, 3], "userIds": [1, 2] }
+
+
+### Empty product list → 400
+POST {{base}}/orders
+Content-Type: application/json
+
+{ "productIds": [], "userIds": [1] }
+
+
+### Product that does not exist → 400
+POST {{base}}/orders
+Content-Type: application/json
+
+{ "productIds": [999], "userIds": [1] }
+
+
+### Replace products and users → 200 (same createdAt)
+PUT {{base}}/orders/5
+Content-Type: application/json
+
+{ "productIds": [4], "userIds": [3] }
+
+
+### Update an order that does not exist → 404
+PUT {{base}}/orders/99
+Content-Type: application/json
+
+{ "productIds": [1], "userIds": [1] }
+
+
+### Delete → 204
+DELETE {{base}}/orders/5
+
+
+### Delete again: it is gone → 404
+DELETE {{base}}/orders/5

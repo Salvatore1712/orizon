@@ -1,62 +1,62 @@
-import fs from "node:fs";
-import path from "node:path";
+import fs from "node:fs"
+import path from "node:path"
 
-// Trasforma le prove di http/prove.http (REST Client) in una collezione Postman,
-// con una cartella per ogni sezione (le righe ### ── NOME ──).
+// Turns the requests in http/requests.http (REST Client) into a Postman collection,
+// with one folder per section (the lines ### ── NAME ──).
 
-const cartellaHttp = path.join(import.meta.dirname, "..", "http");
-const testo = fs.readFileSync(path.join(cartellaHttp, "prove.http"), "utf8");
+const httpFolder = path.join(import.meta.dirname, "..", "http")
+const text = fs.readFileSync(path.join(httpFolder, "requests.http"), "utf8")
 
-// Le variabili del file, come @base = http://localhost:3000/api
-const variabili = [...testo.matchAll(/^@(\w+)\s*=\s*(.+)$/gm)].map(([, key, value]) => ({ key, value: value.trim() }));
+// The file's variables, such as @base = http://localhost:3000/api
+const variables = [...text.matchAll(/^@(\w+)\s*=\s*(.+)$/gm)].map(([, key, value]) => ({ key, value: value.trim() }))
 
-const cartelle = [];
-for (const blocco of testo.split(/^(?=###)/m).filter((b) => b.startsWith("###"))) {
-    const [primaRiga, ...resto] = blocco.split("\n");
-    const titolo = primaRiga.slice(3).trim();
+const folders = []
+for (const block of text.split(/^(?=###)/m).filter((b) => b.startsWith("###"))) {
+    const [firstLine, ...rest] = block.split("\n")
+    const title = firstLine.slice(3).trim()
 
-    // Una riga «### ── PRODOTTI ───» apre una nuova cartella
-    const sezione = titolo.match(/^── (.+?) ─/);
-    if (sezione) {
-        cartelle.push({ name: sezione[1], item: [] });
-        continue;
+    // A line like «### ── PRODUCTS ───» opens a new folder
+    const section = title.match(/^── (.+?) ─/)
+    if (section) {
+        folders.push({ name: section[1], item: [] })
+        continue
     }
 
-    // Poi: la riga del metodo, le intestazioni, una riga vuota, il corpo
-    const righe = resto.filter((r) => !r.trim().startsWith("#"));
-    while (righe.length > 0 && righe[0].trim() === "") righe.shift();
-    if (righe.length === 0) continue;
+    // Then: the method line, the headers, an empty line, the body
+    const lines = rest.filter((l) => !l.trim().startsWith("#"))
+    while (lines.length > 0 && lines[0].trim() === "") lines.shift()
+    if (lines.length === 0) continue
 
-    const [metodo, indirizzo] = righe[0].trim().split(/\s+/);
-    let i = 1;
-    const header = [];
-    for (; i < righe.length && righe[i].trim() !== ""; i++) {
-        const [key, ...valore] = righe[i].split(":");
-        header.push({ key: key.trim(), value: valore.join(":").trim() });
+    const [method, url] = lines[0].trim().split(/\s+/)
+    let i = 1
+    const header = []
+    for (; i < lines.length && lines[i].trim() !== ""; i++) {
+        const [key, ...value] = lines[i].split(":")
+        header.push({ key: key.trim(), value: value.join(":").trim() })
     }
-    const corpo = righe.slice(i + 1).join("\n").trim();
+    const body = lines.slice(i + 1).join("\n").trim()
 
-    const request = { method: metodo, header, url: indirizzo };
-    if (corpo) {
-        request.body = { mode: "raw", raw: corpo, options: { raw: { language: "json" } } };
+    const request = { method, header, url }
+    if (body) {
+        request.body = { mode: "raw", raw: body, options: { raw: { language: "json" } } }
     }
 
-    // Richieste prima di ogni sezione: finiscono in una cartella «Generale»
-    if (cartelle.length === 0) cartelle.push({ name: "Generale", item: [] });
-    cartelle.at(-1).item.push({ name: titolo, request });
+    // Requests before any section go into a «General» folder
+    if (folders.length === 0) folders.push({ name: "General", item: [] })
+    folders.at(-1).item.push({ name: title, request })
 }
 
-const collezione = {
+const collection = {
     info: {
         name: "ORIZON API",
-        description: "Le prove dell'API di ORIZON. Prima di eseguirle: npm run db:reset, poi npm run dev.",
+        description: "ORIZON API requests. Before running them: npm run db:reset, then npm run dev.",
         schema: "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     },
-    variable: variabili,
-    item: cartelle,
-};
+    variable: variables,
+    item: folders,
+}
 
-fs.writeFileSync(path.join(cartellaHttp, "orizon.postman_collection.json"), JSON.stringify(collezione, null, 2));
+fs.writeFileSync(path.join(httpFolder, "orizon.postman_collection.json"), JSON.stringify(collection, null, 2))
 
-const richieste = cartelle.reduce((totale, c) => totale + c.item.length, 0);
-console.log(`Collezione Postman pronta: ${richieste} richieste in ${cartelle.length} cartelle`);
+const requests = folders.reduce((total, f) => total + f.item.length, 0)
+console.log(`Postman collection ready: ${requests} requests in ${folders.length} folders`)

@@ -1,15 +1,15 @@
-// Test automatici dell'API, sul database separato indicato in .env.test (orizon_test)
+// Automated API tests, on the separate database named in .env.test (orizon_test)
 import { test, before, after, mock } from "node:test"
 import assert from "node:assert/strict"
 import request from "supertest"
 import app from "../src/app.js"
 import { pool } from "../src/db.js"
-import { ricreaDatabase } from "../db/ricrea.js"
+import { resetDatabase } from "../db/reset.js"
 
 before(async () => {
-    // ripartire sempre dagli stessi dati: migrations.sql + seed.sql
-    await ricreaDatabase()
-    // nasconde il registro delle richieste, per un output dei test pulito
+    // always start from the same data: migrations.sql + seed.sql
+    await resetDatabase()
+    // hide the request log, for a clean test output
     mock.method(console, "log", () => {})
 })
 
@@ -18,76 +18,76 @@ after(async () => {
     await pool.end()
 })
 
-test("GET /api/prodotti restituisce i cinque viaggi di esempio", async () => {
-    const res = await request(app).get("/api/prodotti")
+test("GET /api/products returns the five sample trips", async () => {
+    const res = await request(app).get("/api/products")
     assert.equal(res.status, 200)
     assert.equal(res.body.length, 5)
-    assert.ok(res.body.every((p) => p.id && p.nome))
+    assert.ok(res.body.every((p) => p.id && p.name))
 })
 
-test("GET /api/prodotti/:id risponde 400 con un id non valido e 404 se non esiste", async () => {
-    const nonValido = await request(app).get("/api/prodotti/abc")
-    assert.equal(nonValido.status, 400)
-    assert.ok(nonValido.body.errore)
+test("GET /api/products/:id returns 400 for an invalid id and 404 if it does not exist", async () => {
+    const invalid = await request(app).get("/api/products/abc")
+    assert.equal(invalid.status, 400)
+    assert.ok(invalid.body.error)
 
-    const inesistente = await request(app).get("/api/prodotti/999")
-    assert.equal(inesistente.status, 404)
-    assert.ok(inesistente.body.errore)
+    const missing = await request(app).get("/api/products/999")
+    assert.equal(missing.status, 404)
+    assert.ok(missing.body.error)
 })
 
-test("POST /api/prodotti crea un prodotto e rifiuta un nome già usato", async () => {
-    const nuovo = await request(app).post("/api/prodotti").send({ nome: "Islanda: fiordi e comunità di pescatori" })
-    assert.equal(nuovo.status, 201)
-    assert.equal(nuovo.body.nome, "Islanda: fiordi e comunità di pescatori")
-    assert.ok(Number.isInteger(nuovo.body.id))
+test("POST /api/products creates a product and rejects a name already in use", async () => {
+    const created = await request(app).post("/api/products").send({ name: "Iceland: fjords and fishing communities" })
+    assert.equal(created.status, 201)
+    assert.equal(created.body.name, "Iceland: fjords and fishing communities")
+    assert.ok(Number.isInteger(created.body.id))
 
-    const doppione = await request(app).post("/api/prodotti").send({ nome: "Islanda: fiordi e comunità di pescatori" })
-    assert.equal(doppione.status, 409)
+    const duplicate = await request(app).post("/api/products").send({ name: "Iceland: fjords and fishing communities" })
+    assert.equal(duplicate.status, 409)
 })
 
-test("POST /api/utenti rifiuta un'email non valida", async () => {
-    const res = await request(app).post("/api/utenti").send({ nome: "Anna", cognome: "Rossi", email: "non-una-email" })
+test("POST /api/users rejects an invalid email", async () => {
+    const res = await request(app).post("/api/users").send({ firstName: "Anna", lastName: "Rossi", email: "not-an-email" })
     assert.equal(res.status, 400)
-    assert.ok(res.body.errore)
+    assert.ok(res.body.error)
 })
 
-test("DELETE /api/prodotti/:id risponde 409 se il prodotto è in un ordine", async () => {
-    const res = await request(app).delete("/api/prodotti/1")
+test("DELETE /api/products/:id returns 409 if the product is in an order", async () => {
+    const res = await request(app).delete("/api/products/1")
     assert.equal(res.status, 409)
 
-    const ancoraLi = await request(app).get("/api/prodotti/1")
-    assert.equal(ancoraLi.status, 200)
+    const stillThere = await request(app).get("/api/products/1")
+    assert.equal(stillThere.status, 200)
 })
 
-test("POST /api/ordini crea un ordine con i suoi prodotti e utenti", async () => {
-    const res = await request(app).post("/api/ordini").send({ prodotti: [2, 3], utenti: [1, 2] })
+test("POST /api/orders creates an order with its products and users", async () => {
+    const res = await request(app).post("/api/orders").send({ productIds: [2, 3], userIds: [1, 2] })
     assert.equal(res.status, 201)
-    assert.deepEqual(res.body.prodotti.map((p) => p.id).sort(), [2, 3])
-    assert.deepEqual(res.body.utenti.map((u) => u.id).sort(), [1, 2])
+    assert.deepEqual(res.body.products.map((p) => p.id).sort(), [2, 3])
+    assert.deepEqual(res.body.users.map((u) => u.id).sort(), [1, 2])
 
-    const senzaProdotti = await request(app).post("/api/ordini").send({ prodotti: [], utenti: [1] })
-    assert.equal(senzaProdotti.status, 400)
+    const noProducts = await request(app).post("/api/orders").send({ productIds: [], userIds: [1] })
+    assert.equal(noProducts.status, 400)
 })
 
-test("GET /api/ordini filtra per data e rifiuta una data nel formato sbagliato", async () => {
-    const res = await request(app).get("/api/ordini?data=2026-12-01")
+test("GET /api/orders filters by date and rejects a date in the wrong format", async () => {
+    const res = await request(app).get("/api/orders?date=2026-12-01")
     assert.equal(res.status, 200)
     assert.ok(res.body.length > 0)
-    assert.ok(res.body.every((o) => o.creato_il.startsWith("2026-12-01")))
+    assert.ok(res.body.every((o) => o.createdAt.startsWith("2026-12-01")))
 
-    const sbagliata = await request(app).get("/api/ordini?data=01-12-2026")
-    assert.equal(sbagliata.status, 400)
+    const wrong = await request(app).get("/api/orders?date=01-12-2026")
+    assert.equal(wrong.status, 400)
 })
 
-test("indirizzi inesistenti e JSON non valido rispondono con { errore }", async () => {
-    const inesistente = await request(app).get("/api/viaggi")
-    assert.equal(inesistente.status, 404)
-    assert.ok(inesistente.body.errore)
+test("unknown addresses and invalid JSON respond with { error }", async () => {
+    const missing = await request(app).get("/api/trips")
+    assert.equal(missing.status, 404)
+    assert.ok(missing.body.error)
 
-    const jsonRotto = await request(app)
-        .post("/api/prodotti")
+    const brokenJson = await request(app)
+        .post("/api/products")
         .set("Content-Type", "application/json")
-        .send("{nome:")
-    assert.equal(jsonRotto.status, 400)
-    assert.equal(jsonRotto.body.errore, "Il corpo della richiesta non è un JSON valido")
+        .send("{name:")
+    assert.equal(brokenJson.status, 400)
+    assert.equal(brokenJson.body.error, "The request body is not valid JSON")
 })

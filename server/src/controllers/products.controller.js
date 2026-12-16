@@ -1,6 +1,6 @@
-import {pool} from "../db"
-import {ProductRepository} from "../repositories/ProductRepository"
-import {clearText} from "../validation"
+import {pool} from "../db.js"
+import {ProductRepository} from "../repositories/ProductRepository.js"
+import {clearText} from "../validation.js"
 
 const products = new ProductRepository(pool)
 
@@ -68,9 +68,9 @@ export async function deleteProduct(req, res) {
         }
         res.status(204).end()
     } catch (error) {
-        if (err.code === "ER_ROW_IS_REFERENCED_2") {
+        if (error.code === "ER_ROW_IS_REFERENCED_2") {
             return res.status(409).json({ error: "The product is in one or more orders and cannot be deleted" })
         }
-        throw err
+        throw error
     }
 }

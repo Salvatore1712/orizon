@@ -1,12 +1,12 @@
 import { Router } from "express";
-import { validateId } from "../middleware";
+import { validateId } from "../middleware.js";
 import {
     listUsers,
     getUser,
     createUser,
     updateUser,
     deleteUser
-} from "../controllers/users.controller"
+} from "../controllers/users.controller.js"
 
 export const userRoutes = Router()
 
