@@ -1,38 +1,40 @@
--- ORIZON, dati di esempio
--- i viaggi sostenibili di orizon
-INSERT INTO prodotti(nome)
+-- ORIZON, sample data
+-- orizon's sustainable trips
+INSERT INTO products(name)
 VALUES (
-        'Giappone rurale: Kumano Kodo e ospitalità nei minshuku'
+        'Rural Japan: Kumano Kodo and minshuku hospitality'
     ),
     (
-        'Vietnam: il Delta del Mekong con le comunità locali'
-    ),
-    ('Perù: Valle Sacra e cooperative tessili andine'),
-    (
-        'Costa Rica: foreste, tartarughe e agricoltura rigenerativa'
+        'Vietnam: the Mekong Delta with local communities'
     ),
     (
-        'Laos e Cambogia: villaggi e templi in bicicletta'
+        'Peru: Sacred Valley and Andean textile cooperatives'
+    ),
+    (
+        'Costa Rica: forests, turtles and regenerative agriculture'
+    ),
+    (
+        'Laos and Cambodia: villages and temples by bike'
     );
-INSERT INTO utenti (nome, cognome, email)
+INSERT INTO users (first_name, last_name, email)
 VALUES ('Giulia', 'Neri', 'giulia.neri@orizon.test'),
     ('Marco', 'Ferri', 'marco.ferri@orizon.test'),
     ('Sara', 'Conti', 'sara.conti@orizon.test'),
     ('Luca', 'Moretti', 'luca.moretti@orizon.test');
--- ordini esempio
-INSERT INTO ordini (creato_il)
+-- sample orders
+INSERT INTO orders (created_at)
 VALUES ('2026-11-10 09:30:00'),
     ('2026-11-10 17:45:00'),
     ('2026-11-18 10:27:00'),
     ('2026-12-01 20:10:00');
-INSERT INTO ordini_prodotti (ordine_id, prodotto_id)
+INSERT INTO order_products (order_id, product_id)
 VALUES (1, 1),
     (1, 2),
     (2, 3),
     (3, 1),
     (4, 4),
     (4, 5);
-INSERT INTO ordini_utenti(ordine_id, utente_id)
+INSERT INTO order_users(order_id, user_id)
 VALUES (1, 1),
     (1, 2),
     (2, 3),
